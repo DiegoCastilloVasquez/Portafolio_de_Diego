@@ -1,211 +1,98 @@
-// Datos de los proyectos
 const projectsData = [
     {
-        id: 1,
         title: "Homenaje a Armor Mayhem",
         description: "Desarrollé un pequeño juego de disparos como homenaje al clásico juego Flash Armor Mayhem.",
         image: "https://raw.githubusercontent.com/DiegoCastilloVasquez/Homenaje_Armor_Mayhem/refs/heads/main/captura_1.png",
-        category: "web",
         technologies: ["HTML5", "CSS3", "JavaScript", "2D"],
         demoLink: "https://diegocastillovasquez.github.io/Homenaje_Armor_Mayhem",
         githubLink: "https://github.com/DiegoCastilloVasquez/Homenaje_Armor_Mayhem"
     },
     {
-        id: 2,
         title: "Pong Recreado",
-        description: "Pong Recreado es una implementación moderna del clásico juego Pong, desarrollado con HTML5, CSS3 y JavaScript. Este proyecto ofrece una experiencia de juego personalizable con diferentes opciones de configuración y controles ajustables.",
+        description: "Pong Recreado es una implementación moderna del clásico juego Pong, desarrollado con HTML5, CSS3 y JavaScript. Ofrece una experiencia de juego personalizable con diferentes opciones de configuración y controles ajustables.",
         image: "https://raw.githubusercontent.com/DiegoCastilloVasquez/Pong-Recreado/refs/heads/main/captura_1.png",
-        category: "web",
-        technologies: ["HTML", "CSS", "JavaScript", "Canvas"],
+        technologies: ["HTML5", "CSS3", "JavaScript", "Canvas"],
         demoLink: "https://diegocastillovasquez.github.io/Pong-Recreado",
         githubLink: "https://github.com/DiegoCastilloVasquez/Pong-Recreado"
     },
     {
-        id: 3,
         title: "Martdown",
-        description: "Un editor de Markdown minimalista, desarrollado para el Centro de Estudiantes de Matemática (CEM) y la Facultad de Ciencias Matemáticas (FCM) de la Universidad Nacional Mayor de San Marcos (UNMSM). Esta herramienta pretende facilitar la escritura académica mediante una experiencia intuitiva y estéticamente refinada, con soporte nativo para fórmulas matemáticas mediante TeX y diagramas Mermaid. Surge como recurso para tomar apuntes en el próximo curso organizado por el CEM: Filosofía de las Matemáticas, y todas las clases centradas en contenido matemático. Desarrollado como contribución a la comunidad estudiantil, este proyecto busca facilitar la producción de documentación académica y técnica con un enfoque especializado en las necesidades matemáticas.",
+        description: "Editor de Markdown minimalista desarrollado para el Centro de Estudiantes de Matemática (CEM) y la Facultad de Ciencias Matemáticas (FCM) de la UNMSM. Facilita la escritura académica con soporte nativo para fórmulas matemáticas mediante TeX y diagramas Mermaid.",
         image: "https://raw.githubusercontent.com/DiegoCastilloVasquez/Martdown/refs/heads/main/captura.png",
-        category: "desktop",
-        technologies: ["JavaScript", "HTML", "CSS", "Electron"],
+        technologies: ["JavaScript", "HTML5", "CSS3", "Electron"],
         demoLink: "https://diegocastillovasquez.github.io/Pagina-Web-de-Martdown",
         githubLink: "https://github.com/DiegoCastilloVasquez/Martdown"
     },
     {
-        id: 4,
         title: "Laberinto",
         description: "Juego interactivo de laberintos desarrollado con lógica algorítmica y renderizado dinámico, enfocado en la exploración, resolución de caminos y una experiencia de usuario fluida.",
         image: "https://raw.githubusercontent.com/DiegoCastilloVasquez/Laberinto/refs/heads/main/captura.png",
-        category: "web",
-        technologies: ["JavaScript", "HTML", "CSS"],
+        technologies: ["JavaScript", "HTML5", "CSS3"],
         demoLink: "https://diegocastillovasquez.github.io/Laberinto",
         githubLink: "https://github.com/DiegoCastilloVasquez/Laberinto"
     }
 ];
 
-// Elementos del DOM
-const modal = document.getElementById('projectModal');
-const modalImg = document.getElementById('modalImg');
-const modalTitle = document.getElementById('modalTitle');
-const modalDescription = document.getElementById('modalDescription');
-const modalTech = document.getElementById('modalTech');
-const demoLink = document.getElementById('demoLink');
-const githubLink = document.getElementById('githubLink');
-const closeModal = document.querySelector('.close-modal');
-const filterButtons = document.querySelectorAll('.filter-btn');
-const projectCards = document.querySelectorAll('.project-card');
-const viewProjectButtons = document.querySelectorAll('.view-project');
-const hamburger = document.querySelector('.hamburger');
+const header = document.querySelector('header');
 const navLinks = document.querySelector('.nav-links');
 const navLinksItems = document.querySelectorAll('.nav-links a');
-const header = document.querySelector('header');
-const fadeElements = document.querySelectorAll('.fade-in');
+const hamburger = document.querySelector('.hamburger');
+const themeToggle = document.getElementById('theme-toggle');
 
-// Scroll effects
-window.addEventListener('scroll', () => {
-    // Header scroll effect
-    if (window.scrollY > 50) {
-        header.classList.add('scrolled');
+// Tema claro / oscuro
+const savedTheme = localStorage.getItem('portfolio-theme');
+if (savedTheme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+}
+
+themeToggle.addEventListener('click', () => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (isDark) {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem('portfolio-theme', 'light');
+        themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
     } else {
-        header.classList.remove('scrolled');
+        document.documentElement.setAttribute('data-theme', 'dark');
+        localStorage.setItem('portfolio-theme', 'dark');
+        themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
     }
+});
 
-    // Fade in elements on scroll
-    fadeElements.forEach(element => {
-        const elementTop = element.getBoundingClientRect().top;
-        const elementVisible = 150;
-
-        if (elementTop < window.innerHeight - elementVisible) {
-            element.classList.add('visible');
+// IntersectionObserver para animaciones al hacer scroll
+const fadeObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            fadeObserver.unobserve(entry.target);
         }
     });
+}, { threshold: 0.14 });
 
-    // Active nav link based on scroll position
+document.querySelectorAll('.fade-in').forEach(el => fadeObserver.observe(el));
+
+// Header scroll & enlace activo
+window.addEventListener('scroll', () => {
+    header.classList.toggle('scrolled', window.scrollY > 40);
+
     let current = '';
-    const sections = document.querySelectorAll('section');
-
-    sections.forEach(section => {
-        const sectionTop = section.offsetTop;
-        const sectionHeight = section.clientHeight;
-
-        if (scrollY >= (sectionTop - 200)) {
+    document.querySelectorAll('section').forEach(section => {
+        if (window.scrollY >= section.offsetTop - 220) {
             current = section.getAttribute('id');
         }
     });
 
     navLinksItems.forEach(link => {
-        link.classList.remove('active');
-        if (link.getAttribute('href').substring(1) === current) {
-            link.classList.add('active');
-        }
+        link.classList.toggle('active', link.getAttribute('href').slice(1) === current);
     });
 });
 
-// Initialize fade elements on page load
-window.addEventListener('load', () => {
-    fadeElements.forEach(element => {
-        const elementTop = element.getBoundingClientRect().top;
-        const elementVisible = 150;
-
-        if (elementTop < window.innerHeight - elementVisible) {
-            element.classList.add('visible');
-        }
-    });
-});
-
-// Abrir modal con detalles del proyecto
-viewProjectButtons.forEach((button, index) => {
-    button.addEventListener('click', () => {
-        const project = projectsData[index];
-        openModal(project);
-    });
-});
-
-// También permitir hacer clic en la tarjeta completa para abrir el modal
-projectCards.forEach((card, index) => {
-    card.addEventListener('click', (e) => {
-        // Evitar que se abra el modal si se hace clic en el botón "Ver Proyecto"
-        if (!e.target.classList.contains('view-project') &&
-            !e.target.parentElement.classList.contains('view-project')) {
-            const project = projectsData[index];
-            openModal(project);
-        }
-    });
-});
-
-// Función para abrir el modal
-function openModal(project) {
-    modalImg.src = project.image;
-    modalImg.alt = project.title;
-    modalTitle.textContent = project.title;
-    modalDescription.textContent = project.description;
-
-    // Limpiar y agregar tecnologías
-    modalTech.innerHTML = '';
-    project.technologies.forEach(tech => {
-        const techElement = document.createElement('span');
-        techElement.classList.add('tech-item');
-        techElement.textContent = tech;
-        modalTech.appendChild(techElement);
-    });
-
-    // Establecer enlaces
-    demoLink.href = project.demoLink;
-    githubLink.href = project.githubLink;
-
-    // Mostrar modal
-    modal.style.display = 'block';
-    document.body.style.overflow = 'hidden';
-}
-
-// Cerrar modal
-closeModal.addEventListener('click', () => {
-    modal.style.display = 'none';
-    document.body.style.overflow = 'auto';
-});
-
-// Cerrar modal al hacer clic fuera del contenido
-window.addEventListener('click', (e) => {
-    if (e.target === modal) {
-        modal.style.display = 'none';
-        document.body.style.overflow = 'auto';
-    }
-});
-
-// Filtrado de proyectos
-filterButtons.forEach(button => {
-    button.addEventListener('click', () => {
-        // Actualizar botón activo
-        filterButtons.forEach(btn => btn.classList.remove('active'));
-        button.classList.add('active');
-
-        const filter = button.getAttribute('data-filter');
-
-        projectCards.forEach(card => {
-            if (filter === 'all' || card.getAttribute('data-category') === filter) {
-                card.style.display = 'block';
-                // Añadir retraso para efecto de aparición
-                setTimeout(() => {
-                    card.style.opacity = '1';
-                    card.style.transform = 'translateY(0)';
-                }, 100);
-            } else {
-                card.style.opacity = '0';
-                card.style.transform = 'translateY(20px)';
-                setTimeout(() => {
-                    card.style.display = 'none';
-                }, 300);
-            }
-        });
-    });
-});
-
-// Menu hamburguesa
+// Menú móvil
 hamburger.addEventListener('click', () => {
     navLinks.classList.toggle('active');
     hamburger.textContent = navLinks.classList.contains('active') ? '✕' : '☰';
 });
 
-// Cerrar menú al hacer clic en un enlace
 navLinksItems.forEach(link => {
     link.addEventListener('click', () => {
         navLinks.classList.remove('active');
@@ -213,10 +100,76 @@ navLinksItems.forEach(link => {
     });
 });
 
-// Lógica del Modal de Email
+// Modal de proyectos
+const modal = document.getElementById('projectModal');
+const modalImg = document.getElementById('modalImg');
+const modalTitle = document.getElementById('modalTitle');
+const modalDescription = document.getElementById('modalDescription');
+const modalTech = document.getElementById('modalTech');
+const demoLink = document.getElementById('demoLink');
+const githubLink = document.getElementById('githubLink');
+const closeModalBtn = document.querySelector('.close-modal');
+const projectCards = document.querySelectorAll('.project-card');
+
+function openProjectModal(project) {
+    modalImg.src = project.image;
+    modalImg.alt = project.title;
+    modalTitle.textContent = project.title;
+    modalDescription.textContent = project.description;
+
+    modalTech.innerHTML = '';
+    project.technologies.forEach(tech => {
+        const span = document.createElement('span');
+        span.className = 'tech-item';
+        span.textContent = tech;
+        modalTech.appendChild(span);
+    });
+
+    demoLink.href = project.demoLink;
+    githubLink.href = project.githubLink;
+
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeProjectModal() {
+    modal.classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+projectCards.forEach(card => {
+    card.addEventListener('click', (e) => {
+        if (e.target.closest('.project-quick-links a')) return;
+        const idx = Number(card.getAttribute('data-index'));
+        const project = projectsData[idx];
+        if (project) openProjectModal(project);
+    });
+});
+
+closeModalBtn.addEventListener('click', closeProjectModal);
+modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeProjectModal();
+});
+
+// Filtro de proyectos
+const filterButtons = document.querySelectorAll('.filter-btn');
+filterButtons.forEach(button => {
+    button.addEventListener('click', () => {
+        filterButtons.forEach(btn => btn.classList.remove('active'));
+        button.classList.add('active');
+
+        const filter = button.getAttribute('data-filter');
+        projectCards.forEach(card => {
+            const match = filter === 'all' || card.getAttribute('data-category') === filter;
+            card.style.display = match ? 'flex' : 'none';
+        });
+    });
+});
+
+// Modal de Email
 const emailButton = document.getElementById('email-button');
 const emailModal = document.getElementById('email-modal');
-const closeModalButton = document.querySelector('.close-modal-button');
+const closeEmailBtn = document.querySelector('.close-modal-button');
 const copyEmailButton = document.getElementById('copy-email-button');
 const emailAddressDisplay = document.getElementById('email-address-display');
 
@@ -227,107 +180,44 @@ function openEmailModal() {
 
 function closeEmailModal() {
     emailModal.classList.remove('active');
-    document.body.style.overflow = 'auto';
+    document.body.style.overflow = '';
 }
 
 emailButton.addEventListener('click', openEmailModal);
-closeModalButton.addEventListener('click', closeEmailModal);
-
-emailModal.addEventListener('click', (event) => {
-    if (event.target === emailModal) {
-        closeEmailModal();
-    }
+closeEmailBtn.addEventListener('click', closeEmailModal);
+emailModal.addEventListener('click', (e) => {
+    if (e.target === emailModal) closeEmailModal();
 });
 
 copyEmailButton.addEventListener('click', () => {
-    const email = emailAddressDisplay.textContent;
-
-    navigator.clipboard.writeText(email).then(() => {
+    navigator.clipboard.writeText(emailAddressDisplay.textContent).then(() => {
         copyEmailButton.innerHTML = '<i class="fas fa-check"></i> ¡Copiado!';
         copyEmailButton.classList.add('copied');
-
         setTimeout(() => {
             copyEmailButton.innerHTML = '<i class="far fa-copy"></i> Copiar Correo';
             copyEmailButton.classList.remove('copied');
         }, 2000);
-    }).catch(err => {
-        console.error('Error al copiar el correo: ', err);
-        copyEmailButton.textContent = 'Error al copiar';
-        setTimeout(() => {
-            copyEmailButton.innerHTML = '<i class="far fa-copy"></i> Copiar Correo';
-        }, 2000);
     });
 });
 
-// Lógica para Certificaciones
+// Certificaciones optimizadas (3 filas)
 document.addEventListener('DOMContentLoaded', () => {
-    // Número total de certificados (actualizar si se añaden más)
     const TOTAL_CERTIFICADOS = 92;
-    
-    const todasLasCertificaciones = [];
-    for (let i = 1; i <= TOTAL_CERTIFICADOS; i++) {
-        todasLasCertificaciones.push(`cer/${i}.jpg`);
+    const certs = Array.from({ length: TOTAL_CERTIFICADOS }, (_, i) => `cer/${i + 1}.jpg`);
+
+    const countEl = document.querySelector('.certificaciones-count');
+    if (countEl) {
+        countEl.textContent = `${certs.length} certificados verificados en formación continua`;
     }
 
-    // Actualizar el contador de certificaciones
-    const countElement = document.querySelector('.certificaciones-count');
-    if (countElement) {
-        countElement.textContent = `${todasLasCertificaciones.length} certificados`;
+    for (let i = certs.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [certs[i], certs[j]] = [certs[j], certs[i]];
     }
-
-    function shuffle(array) {
-        for (let i = array.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [array[i], array[j]] = [array[j], array[i]];
-        }
-        return array;
-    }
-
-    function populateRow(rowId, imageList) {
-        const track = document.querySelector(`#${rowId} .carousel-track`);
-        if (!track) return;
-
-        const repetitions = 5;
-        const setA_fragment = document.createDocumentFragment();
-
-        const createImage = (src) => {
-            const img = document.createElement('img');
-            img.src = src;
-            img.alt = "Certificado";
-            img.addEventListener('click', () => openLightbox(src));
-            return img;
-        };
-
-        for (let i = 0; i < repetitions; i++) {
-            imageList.forEach(src => {
-                setA_fragment.appendChild(createImage(src));
-            });
-        }
-
-        const setB_fragment = setA_fragment.cloneNode(true);
-
-        track.appendChild(setA_fragment);
-        track.appendChild(setB_fragment);
-    }
-
-    const shuffledCerts = shuffle([...todasLasCertificaciones]);
-
-    const groupSize = Math.ceil(shuffledCerts.length / 4);
-    const lists = [
-        shuffledCerts.slice(0, groupSize),
-        shuffledCerts.slice(groupSize, groupSize * 2),
-        shuffledCerts.slice(groupSize * 2, groupSize * 3),
-        shuffledCerts.slice(groupSize * 3)
-    ];
-
-    populateRow('row1', lists[0]);
-    populateRow('row2', lists[1]);
-    populateRow('row3', lists[2]);
-    populateRow('row4', lists[3]);
 
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightbox-img');
-    const closeButton = document.getElementById('lightbox-close');
+    const lightboxClose = document.getElementById('lightbox-close');
 
     function openLightbox(src) {
         lightboxImg.src = src;
@@ -337,21 +227,44 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function closeLightbox() {
         lightbox.classList.remove('show');
-        document.body.style.overflow = 'auto';
+        document.body.style.overflow = '';
     }
 
-    closeButton.addEventListener('click', closeLightbox);
-
+    lightboxClose.addEventListener('click', closeLightbox);
     lightbox.addEventListener('click', (e) => {
-        if (e.target === lightbox) {
-            closeLightbox();
-        }
+        if (e.target === lightbox) closeLightbox();
     });
 
-    // Cerrar lightbox con tecla Escape
+    function populateRow(rowId, list) {
+        const track = document.querySelector(`#${rowId} .carousel-track`);
+        if (!track) return;
+
+        const createSet = () => {
+            const frag = document.createDocumentFragment();
+            list.forEach(src => {
+                const img = document.createElement('img');
+                img.src = src;
+                img.alt = 'Certificado';
+                img.loading = 'lazy';
+                img.addEventListener('click', () => openLightbox(src));
+                frag.appendChild(img);
+            });
+            return frag;
+        };
+
+        track.appendChild(createSet());
+        track.appendChild(createSet());
+    }
+
+    const size = Math.ceil(certs.length / 3);
+    populateRow('row1', certs.slice(0, size));
+    populateRow('row2', certs.slice(size, size * 2));
+    populateRow('row3', certs.slice(size * 2));
+
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && lightbox.classList.contains('show')) {
-            closeLightbox();
-        }
+        if (e.key !== 'Escape') return;
+        if (lightbox.classList.contains('show')) closeLightbox();
+        if (modal.classList.contains('active')) closeProjectModal();
+        if (emailModal.classList.contains('active')) closeEmailModal();
     });
 });
