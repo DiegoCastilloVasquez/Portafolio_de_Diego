@@ -84,6 +84,7 @@ portfolio/
 - **Homenaje a Armor Mayhem:** Juego web inspirado en el clásico Flash
 - **Pong Recreado:** Implementación moderna del clásico Pong
 - **Martdown:** Editor de Markdown con soporte para TeX y Mermaid
+- **Juego de la Vida de Conway:** Simulador interactivo del autómata celular en Canvas 2D con patrones clásicos y métricas en tiempo real.
 - **Laberinto:** Generador de laberintos con diferentes algoritmos.
 - Filtrado por categoría (Web/Escritorio)
 - Modal detallado con tecnologías y enlaces

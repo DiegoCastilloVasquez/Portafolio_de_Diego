@@ -30,6 +30,14 @@ const projectsData = [
         technologies: ["JavaScript", "HTML5", "CSS3"],
         demoLink: "https://diegocastillovasquez.github.io/Laberinto",
         githubLink: "https://github.com/DiegoCastilloVasquez/Laberinto"
+    },
+    {
+        title: "Juego de la Vida de Conway",
+        description: "Implementación interactiva del autómata celular de Conway en HTML5 Canvas 2D sin dependencias externas. Incluye pincel libre con algoritmo de Bresenham, estampado y rotación de patrones clásicos, bordes toroidales o cerrados, visualización de edad y estela celular, gráfica de población en tiempo real y tema claro/oscuro.",
+        image: "https://raw.githubusercontent.com/DiegoCastilloVasquez/Juego_de_la_Vida_Conway/refs/heads/main/captura.png",
+        technologies: ["JavaScript", "HTML5", "CSS3", "Canvas"],
+        demoLink: "https://diegocastillovasquez.github.io/Juego_de_la_Vida_Conway",
+        githubLink: "https://github.com/DiegoCastilloVasquez/Juego_de_la_Vida_Conway"
     }
 ];
 
