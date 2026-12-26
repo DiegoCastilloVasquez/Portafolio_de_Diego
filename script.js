@@ -224,13 +224,95 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const lightbox = document.getElementById('lightbox');
+    const lightboxStage = document.getElementById('lightbox-stage');
     const lightboxImg = document.getElementById('lightbox-img');
     const lightboxClose = document.getElementById('lightbox-close');
+    const lightboxPrev = document.getElementById('lightbox-prev');
+    const lightboxNext = document.getElementById('lightbox-next');
+    const lightboxCounter = document.getElementById('lightbox-counter');
+    const lightboxThumbnails = document.getElementById('lightbox-thumbnails');
 
-    function openLightbox(src) {
-        lightboxImg.src = src;
+    let currentCertIndex = 0;
+    let thumbnailsBuilt = false;
+    let thumbButtons = [];
+
+    function buildThumbnails() {
+        const frag = document.createDocumentFragment();
+        thumbButtons = certs.map((src, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'lightbox-thumb';
+            btn.setAttribute('role', 'listitem');
+            btn.setAttribute('aria-label', `Ver certificado ${idx + 1} de ${certs.length}`);
+            btn.title = `Certificado ${idx + 1} de ${certs.length}`;
+
+            const img = document.createElement('img');
+            img.src = src;
+            img.alt = `Miniatura certificado ${idx + 1}`;
+            img.loading = 'lazy';
+            img.decoding = 'async';
+
+            btn.appendChild(img);
+            btn.addEventListener('click', () => showCertificate(idx, true));
+            frag.appendChild(btn);
+            return btn;
+        });
+
+        lightboxThumbnails.appendChild(frag);
+        thumbnailsBuilt = true;
+    }
+
+    function preloadCertificate(index) {
+        const total = certs.length;
+        const normalized = ((index % total) + total) % total;
+        const img = new Image();
+        img.src = certs[normalized];
+    }
+
+    function showCertificate(index, smoothScroll = true) {
+        const total = certs.length;
+        const nextIndex = ((index % total) + total) % total;
+
+        if (thumbButtons[currentCertIndex]) {
+            thumbButtons[currentCertIndex].classList.remove('active');
+            thumbButtons[currentCertIndex].removeAttribute('aria-current');
+        }
+
+        currentCertIndex = nextIndex;
+        lightboxImg.src = certs[currentCertIndex];
+        lightboxImg.alt = `Certificado ${currentCertIndex + 1} de ${total}`;
+
+        if (lightboxCounter) {
+            lightboxCounter.textContent = `${currentCertIndex + 1} / ${total}`;
+        }
+
+        const activeThumb = thumbButtons[currentCertIndex];
+        if (activeThumb) {
+            activeThumb.classList.add('active');
+            activeThumb.setAttribute('aria-current', 'true');
+            const scrollThumb = () => {
+                activeThumb.scrollIntoView({
+                    behavior: smoothScroll ? 'smooth' : 'auto',
+                    inline: 'center',
+                    block: 'nearest'
+                });
+            };
+            if (smoothScroll) {
+                scrollThumb();
+            } else {
+                requestAnimationFrame(scrollThumb);
+            }
+        }
+
+        preloadCertificate(currentCertIndex + 1);
+        preloadCertificate(currentCertIndex - 1);
+    }
+
+    function openLightbox(index) {
+        if (!thumbnailsBuilt) buildThumbnails();
         lightbox.classList.add('show');
         document.body.style.overflow = 'hidden';
+        showCertificate(index, false);
     }
 
     function closeLightbox() {
@@ -239,22 +321,53 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     lightboxClose.addEventListener('click', closeLightbox);
+    lightboxPrev.addEventListener('click', () => showCertificate(currentCertIndex - 1, true));
+    lightboxNext.addEventListener('click', () => showCertificate(currentCertIndex + 1, true));
+
     lightbox.addEventListener('click', (e) => {
-        if (e.target === lightbox) closeLightbox();
+        if (e.target === lightbox || e.target === lightboxStage) {
+            closeLightbox();
+        }
     });
 
-    function populateRow(rowId, list) {
+    lightboxThumbnails.addEventListener('wheel', (e) => {
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            e.preventDefault();
+            lightboxThumbnails.scrollLeft += e.deltaY;
+        }
+    }, { passive: false });
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    lightboxStage.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    lightboxStage.addEventListener('touchend', (e) => {
+        if (e.changedTouches.length !== 1) return;
+        const deltaX = e.changedTouches[0].clientX - touchStartX;
+        const deltaY = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(deltaX) > 45 && Math.abs(deltaX) > Math.abs(deltaY)) {
+            showCertificate(currentCertIndex + (deltaX < 0 ? 1 : -1), true);
+        }
+    }, { passive: true });
+
+    function populateRow(rowId, startIndex, list) {
         const track = document.querySelector(`#${rowId} .carousel-track`);
         if (!track) return;
 
         const createSet = () => {
             const frag = document.createDocumentFragment();
-            list.forEach(src => {
+            list.forEach((src, offset) => {
+                const certIndex = startIndex + offset;
                 const img = document.createElement('img');
                 img.src = src;
-                img.alt = 'Certificado';
+                img.alt = `Certificado ${certIndex + 1}`;
                 img.loading = 'lazy';
-                img.addEventListener('click', () => openLightbox(src));
+                img.addEventListener('click', () => openLightbox(certIndex));
                 frag.appendChild(img);
             });
             return frag;
@@ -265,13 +378,25 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const size = Math.ceil(certs.length / 3);
-    populateRow('row1', certs.slice(0, size));
-    populateRow('row2', certs.slice(size, size * 2));
-    populateRow('row3', certs.slice(size * 2));
+    populateRow('row1', 0, certs.slice(0, size));
+    populateRow('row2', size, certs.slice(size, size * 2));
+    populateRow('row3', size * 2, certs.slice(size * 2));
 
     document.addEventListener('keydown', (e) => {
+        if (lightbox.classList.contains('show')) {
+            if (e.key === 'Escape') {
+                closeLightbox();
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                showCertificate(currentCertIndex + 1, true);
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                showCertificate(currentCertIndex - 1, true);
+            }
+            return;
+        }
+
         if (e.key !== 'Escape') return;
-        if (lightbox.classList.contains('show')) closeLightbox();
         if (modal.classList.contains('active')) closeProjectModal();
         if (emailModal.classList.contains('active')) closeEmailModal();
     });
